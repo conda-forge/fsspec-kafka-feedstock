@@ -14,14 +14,17 @@ build:
   python:
     version_independent: true
   script:
-    - if: unix
-      then: export PYO3_PYTHON="$PYTHON"
-      else: set "PYO3_PYTHON=%PYTHON%"
-    - if: linux
-      # Bundled krb5 uses legacy function pointers that GCC 15's default C23 rejects.
-      then: export CFLAGS="${CFLAGS} -std=gnu17"
-    - cargo-bundle-licenses --format yaml --output THIRDPARTY.yml
-    - ${{ PYTHON }} -m pip install . -vv --no-deps --no-build-isolation
+    env:
+      HATCH_RS_LIBRARY_SOURCE: external
+    content:
+      - if: unix
+        then: export PYO3_PYTHON="$PYTHON"
+        else: set "PYO3_PYTHON=%PYTHON%"
+      - if: linux
+        # Bundled krb5 uses legacy function pointers that GCC 15's default C23 rejects.
+        then: export CFLAGS="${CFLAGS} -std=gnu17"
+      - cargo-bundle-licenses --format yaml --output THIRDPARTY.yml
+      - ${{ PYTHON }} -m pip install . -vv --no-deps --no-build-isolation
   skip: is_abi3 and not is_python_min
 
 requirements:
@@ -51,15 +54,16 @@ requirements:
     - pip
     - hatchling
     - hatch-rs >=0.6.1
-    - fsspec-rs >=0.3.0,<0.4
+    - libfsspec >=0.5.0,<0.6
+    - fsspec-rs >=0.5.0,<0.6
     - if: is_abi3
       then:
         - python-abi3
   run:
     - python
     - fsspec
-    - fsspec-data >=0.9.0,<0.10
-    - fsspec-rs >=0.3.0,<0.4
+    - fsspec-data >=0.12.0,<0.13
+    - fsspec-rs >=0.5.0,<0.6
 
 tests:
   - python:
